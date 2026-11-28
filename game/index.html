@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DINNER AT FOUR — Turkey Escape</title>
+<style>
+  html, body { margin:0; padding:0; width:100%; height:100%; overflow:hidden; background:#1a0f08; font-family: 'Trebuchet MS', Verdana, sans-serif; }
+  #app { position:relative; width:1280px; height:800px; margin:0 auto; overflow:hidden; background:#f7b733; }
+  canvas { display:block; width:1280px; height:800px; }
+  .hud { position:absolute; z-index:5; color:#fff; text-shadow:0 2px 3px rgba(0,0,0,.55); pointer-events:none; }
+  .panel { background:rgba(43,20,8,.82); border:2px solid #ffd27a; border-radius:10px; padding:8px 10px; box-shadow:0 3px 10px rgba(0,0,0,.35); }
+  /* top bar */
+  #topbar { top:8px; left:8px; right:8px; display:flex; gap:8px; align-items:stretch; }
+  #topbar .cell { flex:1; text-align:center; padding:6px 4px 4px; }
+  #topbar .lbl { font-size:11px; letter-spacing:2px; color:#ffd27a; font-weight:700; }
+  #topbar .val { font-size:26px; font-weight:900; line-height:1.05; }
+  #topbar .sub { font-size:11px; color:#ffe9b0; }
+  /* stage map */
+  #stagemap { top:86px; left:50%; transform:translateX(-50%); width:760px; text-align:center; padding:5px 8px 6px; }
+  #stagemap .zones { display:flex; justify-content:space-between; font-size:12px; font-weight:800; letter-spacing:1px; color:#ffe9b0; }
+  #stagemap .zones .on { color:#fff; background:#c0392b; border-radius:6px; padding:1px 6px; }
+  #stagemap .zones .done { color:#7be495; }
+  #stagemap .bar { height:8px; background:#5b3a1e; border-radius:4px; margin-top:5px; overflow:hidden; }
+  #stagemap .bar > div { height:100%; background:linear-gradient(90deg,#f7b733,#e67e22,#c0392b); width:0%; }
+  /* farmer state */
+  #farmerstate { top:86px; right:8px; width:236px; padding:7px 10px; }
+  #farmerstate .name { font-size:15px; font-weight:900; color:#ffb3a0; }
+  #farmerstate .fsm { display:flex; gap:4px; margin:5px 0; font-size:10px; font-weight:800; }
+  #farmerstate .fsm span { padding:2px 4px; border-radius:4px; background:#5b3a1e; color:#d8c8a8; }
+  #farmerstate .fsm span.on { background:#c0392b; color:#fff; }
+  #farmerstate .dist { font-size:13px; color:#ffe9b0; }
+  /* goals (left) */
+  #goals { top:150px; left:8px; width:250px; padding:8px 10px; }
+  #goals h3, #decision h3 { margin:0 0 6px; font-size:13px; letter-spacing:1px; color:#ffd27a; }
+  #goals .goal { font-size:13px; line-height:1.5; color:#fff; }
+  #goals .goal.done { color:#7be495; text-decoration:line-through; }
+  #goals .goal .pts { float:right; color:#ffd27a; font-weight:800; }
+  /* decision panel (right) */
+  #decision { top:150px; right:8px; width:262px; padding:8px 10px; border-color:#ff8c42; }
+  #decision .opt { font-size:13px; line-height:1.45; margin:4px 0; color:#fff; }
+  #decision .opt b { color:#ffd27a; }
+  #decision .opt .risk { color:#ff9d9d; font-size:12px; }
+  #decision .auto { font-size:11px; color:#ffe9b0; margin-top:6px; }
+  /* stamina / noise (left, under goals) */
+  #vitals { top:330px; left:8px; width:250px; padding:8px 10px; }
+  #vitals .row { font-size:12px; font-weight:800; letter-spacing:1px; color:#ffd27a; display:flex; justify-content:space-between; }
+  #vitals .meter { height:12px; background:#5b3a1e; border-radius:6px; overflow:hidden; margin:3px 0 8px; }
+  #vitals .meter > div { height:100%; }
+  #stamfill { background:linear-gradient(90deg,#7be495,#2ecc71); width:100%; }
+  #noisefill { background:linear-gradient(90deg,#ffd27a,#e67e22); width:20%; }
+  #vitals .combo { font-size:14px; color:#fff; }
+  /* big center banner */
+  #banner { top:300px; left:50%; transform:translateX(-50%); text-align:center; font-size:52px; font-weight:900; color:#ffe14d; letter-spacing:1px; display:none; }
+  #banner .sub { display:block; font-size:22px; color:#fff; margin-top:2px; }
+  /* gauge row (bottom) */
+  #gauge { bottom:8px; left:8px; right:8px; display:flex; gap:8px; }
+  #gauge .cell { flex:1; text-align:center; padding:6px 4px; }
+  #gauge .lbl { font-size:11px; letter-spacing:2px; color:#ffd27a; font-weight:700; }
+  #gauge .val { font-size:22px; font-weight:900; }
+  /* keys bar */
+  #keys { bottom:0; left:0; right:0; text-align:center; font-size:11px; color:#ffe9b0; background:rgba(43,20,8,.85); padding:4px 0; z-index:6; }
+  #keys b { color:#fff; background:#5b3a1e; border-radius:4px; padding:1px 5px; margin:0 1px; }
+  /* title / end screens */
+  .screen { position:absolute; inset:0; z-index:10; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; color:#fff; background:linear-gradient(180deg, rgba(60,25,5,.55), rgba(20,8,2,.78)); }
+  .screen h1 { font-size:72px; margin:0; color:#ffe14d; text-shadow:0 4px 0 #c0392b, 0 8px 18px rgba(0,0,0,.6); letter-spacing:2px; }
+  .screen h2 { font-size:26px; margin:10px 0 4px; color:#fff; }
+  .screen p { font-size:17px; margin:6px 0; color:#ffe9b0; max-width:760px; line-height:1.5; }
+  .screen .big { font-size:20px; color:#fff; font-weight:800; }
+  .screen .keys { margin-top:14px; font-size:15px; color:#ffd27a; }
+  #titleScreen { display:flex; }
+  #endScreen { display:none; }
+  .hidden { display:none !important; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="gl"></div>
+
+  <!-- TOP BAR -->
+  <div id="topbar" class="hud">
+    <div class="cell panel"><div class="lbl">SCORE</div><div class="val" id="hudScore">0</div><div class="sub" id="hudStreak">STREAK x1</div></div>
+    <div class="cell panel"><div class="lbl">TO FREEDOM</div><div class="val" id="hudDist">2,000 M</div><div class="sub" id="hudZone">FARMYARD · ZONE 1/5</div></div>
+    <div class="cell panel"><div class="lbl">FEATHERS</div><div class="val" id="hudFeathers">🪶🪶🪶</div><div class="sub">LIVES 3/3</div></div>
+    <div class="cell panel"><div class="lbl">CORN</div><div class="val" id="hudCorn">0</div><div class="sub">+25 EACH · FILLS STAMINA</div></div>
+    <div class="cell panel"><div class="lbl">DINNER 4:00 PM</div><div class="val" id="hudClock">03:00</div><div class="sub" id="hudClockSub">LEFT UNTIL DINNER</div></div>
+    <div class="cell panel"><div class="lbl">PREHEAT</div><div class="val" id="hudPreheat">375°F</div><div class="sub" id="hudOven">OVEN IDLE</div></div>
+  </div>
+
+  <!-- STAGE MAP -->
+  <div id="stagemap" class="hud panel">
+    <div class="zones"><span id="z0">FARMYARD</span><span id="z1">BARN</span><span id="z2">PANTRY</span><span id="z3">KITCHEN</span><span id="z4">FREEDOM WOODS</span></div>
+    <div class="bar"><div id="stagefill"></div></div>
+  </div>
+
+  <!-- FARMER STATE -->
+  <div id="farmerstate" class="hud panel">
+    <div class="name">FARMER BRAM</div>
+    <div class="fsm"><span id="fsm0">PATROL</span><span id="fsm1">SUSPICIOUS</span><span id="fsm2">CHASING</span><span id="fsm3">SEARCHING</span><span id="fsm4">CORNERING</span></div>
+    <div class="dist" id="hudFarmerDist">7.0 M BEHIND · HE SEES YOU</div>
+    <div class="dist" id="hudDog">🐕 BISCUIT 12 M · CUTTING THE CORNER</div>
+  </div>
+
+  <!-- GOALS -->
+  <div id="goals" class="hud panel">
+    <h3>ESCAPE GOALS</h3>
+    <div class="goal" id="g0">☐ Lure Bram into an oven blast <span class="pts">+600</span></div>
+    <div class="goal" id="g1">☐ Dodge 3 carving knives <span class="pts">+450</span></div>
+    <div class="goal" id="g2">☐ Collect 12 corn <span class="pts">+300</span></div>
+    <div class="goal" id="g3">☐ Lose no feathers <span class="pts">+500</span></div>
+    <div class="goal" id="g4">☐ Reach Freedom Woods before 4:00 <span class="pts">+1000</span></div>
+  </div>
+
+  <!-- DECISION PANEL -->
+  <div id="decision" class="hud panel">
+    <h3 id="decTitle">GATE 3 · CHOOSE YOUR ESCAPE</h3>
+    <div class="opt"><b>1 · OVEN SHORTCUT</b> — shorter (−80 m), oven blast live, knives ×2 <span class="risk">+400 · RISKY</span></div>
+    <div class="opt"><b>2 · WOODS DETOUR</b> — longer (+120 m), Biscuit faster here <span class="risk">+150 · SAFE</span></div>
+    <div class="auto" id="decAuto">AUTO · pick in 5 s (no pick = detour, −50)</div>
+  </div>
+
+  <!-- VITALS -->
+  <div id="vitals" class="hud panel">
+    <div class="row"><span>STAMINA</span><span id="stamVal">100</span></div>
+    <div class="meter"><div id="stamfill"></div></div>
+    <div class="row"><span>NOISE</span><span id="noiseVal">QUIET</span></div>
+    <div class="meter"><div id="noisefill"></div></div>
+    <div class="combo" id="hudCombo">COMBO x3 · CLOSE CALL +175</div>
+  </div>
+
+  <!-- CENTER BANNER -->
+  <div id="banner" class="hud"></div>
+
+  <!-- GAUGE ROW -->
+  <div id="gauge" class="hud">
+    <div class="cell panel"><div class="lbl">SCORE</div><div class="val" id="gScore">0</div></div>
+    <div class="cell panel"><div class="lbl">DISTANCE</div><div class="val" id="gDist">0 M</div></div>
+    <div class="cell panel"><div class="lbl">CORN</div><div class="val" id="gCorn">0</div></div>
+    <div class="cell panel"><div class="lbl">SPEED</div><div class="val" id="gSpeed">0 M/S</div></div>
+    <div class="cell panel"><div class="lbl">STREAK</div><div class="val" id="gStreak">x1</div></div>
+    <div class="cell panel"><div class="lbl">OVEN</div><div class="val" id="gOven">375°F</div></div>
+  </div>
+
+  <div id="keys" class="hud"><b>A/D</b> RUN &nbsp;<b>SPACE</b> JUMP · HOLD TO GLIDE &nbsp;<b>SHIFT</b> DASH &nbsp;<b>C</b> CORN DECOY (LURE) &nbsp;<b>1/2</b> GATE CHOICE &nbsp;<b>P</b> PAUSE &nbsp;<b>R</b> RESTART</div>
+
+  <!-- TITLE SCREEN -->
+  <div id="titleScreen" class="screen">
+    <h1>DINNER AT FOUR</h1>
+    <h2>A turkey escape — outrun Farmer Bram &amp; Biscuit before 4:00 PM</h2>
+    <p>Thanksgiving dinner is at four. You are the main course. Run the farmyard,
+    barn, pantry and kitchen — lure Bram into his own oven, dodge the carving
+    knife, and reach Freedom Woods before the clock runs out.</p>
+    <p class="big">5 ZONES · 2 CHASERS · 1 OVEN · 0 GRAVY</p>
+    <p class="keys">A/D run &nbsp;·&nbsp; SPACE jump / hold to glide &nbsp;·&nbsp; SHIFT dash &nbsp;·&nbsp; C corn decoy &nbsp;·&nbsp; 1/2 gate choice</p>
+    <p class="keys">PRESS SPACE TO RUN</p>
+  </div>
+
+  <!-- END SCREEN -->
+  <div id="endScreen" class="screen">
+    <h1 id="endTitle">ESCAPED!</h1>
+    <h2 id="endSub">FREEDOM WOODS — DINNER CANCELLED!</h2>
+    <p id="endStats"></p>
+    <p class="keys">PRESS R TO RUN AGAIN</p>
+  </div>
+</div>
+
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.min.js" } }
+</script>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
