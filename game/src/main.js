@@ -444,27 +444,33 @@ function updateActors(dt) {
   // spans ~2.9 m of the ~7.8 m visible width ≈ 37% of the frame.
   // HERO (cover shot only): the front-right camera of edit 1 put the
   // turkey's tail fan across the frame centre and the face at the edge —
-  // the duel gate (22:15 WIB) read it as "tail feathers" + "very close
-  // low-poly camera". Rebuild 2 shoots from the FRONT: the camera sits
-  // ahead on the track looking back, so the turkey runs toward the viewer
-  // (face front and centre) and Bram chases from behind it, large and
-  // close. Same real game state, same HUD/record — only the camera angle
-  // differs. Camera y 3.0 clears every track obstacle (ovens top 2.4 m).
+  // the duel gate (22:15 WIB) read it as "tail feathers". Rebuild 2 shot
+  // from the FRONT — the turkey ran toward the viewer, but the 2.9 m fan,
+  // face-on and centred, read as "a fan of flat feathers rather than a
+  // character" / "the giant tail-feather fan crowds the view" (duel gate
+  // 2, 00:30 WIB, 11 duels) and no judge ever cited Farmer Bram as a
+  // visible chaser. Rebuild 3 shoots a 3/4 RUNNING pose from the
+  // front-left, HIGH (y 3.8): the fan is tilted back 0.5 rad, so a camera
+  // looking down sees it foreshortened (~60% width) and BEHIND the body,
+  // partly occluded, instead of spread across the frame; the body/head/
+  // beak in 3/4 read as a BIRD; and the left offset puts Bram (x-2.4,
+  // 6-10 m behind) clear of the fan's span and inside the free window
+  // between the HUD panels, so he reads as a chasing farmer (hat + plaid
+  // + knife) at judge scale. Same real game state, same HUD/record —
+  // only the camera angle differs. Camera y 3.8 clears every track
+  // obstacle (ovens top 2.4 m) and the KITCHEN side ovens (2.8 m).
   if (SHOT === 'cover') {
-    // FRONT CHASE (composition rebuild, duel gate fail 22:15 WIB): the
-    // camera sits AHEAD of the turkey on the track, looking BACK at it, so
-    // the turkey runs TOWARD the viewer (face: beak/eyes/wattle front and
-    // centre) and Farmer Bram chases from behind it, large and close.
-    // Slight left offset so Bram (x-2.4, behind) reads left of the turkey
-    // instead of hiding behind it. 7.5 m ahead puts the turkey ~29% of
-    // frame width (face ~13%) — big enough to read, far enough that the
-    // tail fan (behind the body from this angle) cannot dominate. Camera
-    // at y 3.0 clears every track obstacle (ovens top out at 2.4 m).
-    const hx = S.x - 0.6, hz = -S.dist - 7.5;
+    // 3/4 HIGH-LEFT (composition rebuild 3, duel gate 2 fail 00:30 WIB):
+    // camera front-left, high, looking back-right at the turkey — the
+    // turkey in a 3/4 running pose (head/beak front-left, fan behind the
+    // body and foreshortened), Bram chasing from behind-right, clear of
+    // the fan. lookAt left of the turkey puts the turkey left-of-centre
+    // and Bram right-of-centre, both inside the HUD-free window.
+    const hx = S.x - 4.5, hz = -S.dist - 7.0;
     camera.position.set(
       lerp(camera.position.x, hx, Math.min(1, dt * 5)),
-      3.0 + S.y * 0.1, hz);
-    camera.lookAt(S.x - 0.8, 1.25, -S.dist + 4);
+      3.8 + S.y * 0.1, hz);
+    camera.lookAt(S.x - 1.6, 1.0, -S.dist + 1.0);
   } else {
     const camX = lerp(camera.position.x, S.x * 0.55, Math.min(1, dt * 5));
     camera.position.set(camX, 3.0 + S.y * 0.25, -S.dist + 5.5);
@@ -559,14 +565,13 @@ function loop(now) {
   if (SHOT === 'cover' && S._coverAt && S.dist >= S._coverAt && !window.__coverReady) {
     // Freeze the frame at the Kitchen gate with the REAL state (no staged
     // numbers — the HUD must match the record exactly). Decision panel shown.
-    // FRONT-CHASE FREEZE (composition rebuild, duel gate fail 22:15 WIB):
+    // 3/4 FREEZE (composition rebuild 3, duel gate 2 fail 00:30 WIB):
     // freeze on the close-chase moment — Bram 6–10 m behind, CHASING(2)
     // or CORNERING(4) (OVENPROOF!'s farmer is 6.1 m, CORNERING). From the
-    // front camera Bram always faces the lens (he runs toward -Z, the
-    // direction of travel), so no state needs excluding. Prefer a glide
-    // (wings spread = mid-flutter, the OVENPROOF! pose): freeze at once
-    // if gliding inside the window, else at 1350 m; hard fallback 1500 m
-    // (still KITCHEN).
+    // 3/4 high-left camera Bram reads right-of-centre, clear of the fan.
+    // Prefer a glide (wings spread = mid-flutter, the OVENPROOF! pose):
+    // freeze at once if gliding inside the window, else at 1350 m; hard
+    // fallback 1500 m (still KITCHEN).
     const chase = (S.farmerState === 2 || S.farmerState === 4) && S.farmerDist >= 6 && S.farmerDist <= 10;
     const fallback = S.dist >= 1350 && S.farmerDist >= 6 && S.farmerDist <= 12;
     const hardFallback = S.dist >= 1500;

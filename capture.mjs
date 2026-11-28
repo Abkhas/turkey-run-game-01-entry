@@ -1,6 +1,8 @@
 // capture.mjs — serve game/, run the autopilot in headless Chromium, take the
 // 4 screenshots + the flown record. Fresh tooling for this entry (not copied).
 // Usage: node capture.mjs [--speed 4] [--shots-only] [--record-only]
+//   [--cover-only] — cover shot only (camera probe): writes 01-cover.jpg
+//   + a cover-only checks.json, skips the resume/record/run/board/title.
 import http from 'node:http';
 import { readFile, writeFile, mkdir, stat } from 'node:fs/promises';
 import { createReadStream } from 'node:fs';
@@ -18,6 +20,7 @@ const args = new Map(process.argv.slice(2).map((a, i, arr) => [a, arr[i + 1]]));
 const SPEED = args.get('--speed') || '4';
 const shotsOnly = process.argv.includes('--shots-only');
 const recordOnly = process.argv.includes('--record-only');
+const coverOnly = process.argv.includes('--cover-only');
 
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp' };
 
@@ -52,13 +55,28 @@ async function main() {
     page.on('console', (m) => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
 
     async function shot(url, file, waitFor, timeoutMs = 180000) {
-      await page.goto(base + url, { waitUntil: 'domcontentloaded' });
-      await page.waitForFunction(waitFor, null, { timeout: timeoutMs });
-      await page.waitForTimeout(400);
-      await page.screenshot({ path: join(SHOTS, file), type: 'jpeg', quality: 82 });
-      const st = await stat(join(SHOTS, file));
-      console.log(file, st.size, 'bytes');
-      return st.size;
+      // Retry up to 3x: under VM load the autopilot sometimes gets caught
+      // before the shot point (rebuild 3 probe: caught at 1010 m). A fresh
+      // run is cheap; a timeout on a caught run is not.
+      for (let attempt = 1; attempt <= 3; attempt++) {
+        await page.goto(base + url, { waitUntil: 'domcontentloaded' });
+        try {
+          await page.waitForFunction(`${waitFor} || window.__done === true`, null, { timeout: timeoutMs });
+        } catch {
+          console.log(file, 'attempt', attempt, ': timeout — retrying');
+          continue;
+        }
+        const st = await page.evaluate((w) => ({ ready: !!window['__' + w], done: !!window.__done, endReason: window.__S ? window.__S.endReason : '' }), waitFor.match(/__(\w+)/)[1]);
+        if (st.ready) {
+          await page.waitForTimeout(400);
+          await page.screenshot({ path: join(SHOTS, file), type: 'jpeg', quality: 82 });
+          const sz = await stat(join(SHOTS, file));
+          console.log(file, sz.size, 'bytes');
+          return sz.size;
+        }
+        console.log(file, 'attempt', attempt, ': run ended (' + (st.endReason || 'done') + ') before the shot — retrying');
+      }
+      throw new Error(file + ': shot never fired in 3 attempts');
     }
 
     let record = null;
@@ -66,11 +84,39 @@ async function main() {
       // Cover + full record in ONE page load (same run → cover numbers match
       // the record exactly). Cover freezes at the Kitchen gate (1200 m); we
       // screenshot it, then resume the SAME run to completion for the record.
-      await page.goto(base + `/game/index.html?shot=cover&autopilot=1&speed=${SPEED}`, { waitUntil: 'domcontentloaded' });
-      await page.waitForFunction('window.__coverReady === true', null, { timeout: 180000 });
+      // Retry up to 3x: under VM load the autopilot sometimes gets caught
+      // before the freeze window (rebuild 3 probe: caught at 1010 m), and
+      // the game runs ~0.55x real time under load, so the wait is 300 s
+      // (1350 m needs ~182 s).
+      let coverOk = false;
+      for (let attempt = 1; attempt <= 3 && !coverOk; attempt++) {
+        await page.goto(base + `/game/index.html?shot=cover&autopilot=1&speed=${SPEED}`, { waitUntil: 'domcontentloaded' });
+        try {
+          await page.waitForFunction('window.__coverReady === true || window.__done === true', null, { timeout: 300000 });
+        } catch {
+          console.log('cover attempt', attempt, ': timeout (no freeze, no finish) — retrying');
+          continue;
+        }
+        const st = await page.evaluate(() => ({ coverReady: !!window.__coverReady, done: !!window.__done, endReason: window.__S ? window.__S.endReason : '' }));
+        if (st.coverReady) coverOk = true;
+        else console.log('cover attempt', attempt, ': run ended (' + (st.endReason || 'done') + ') before the freeze — retrying');
+      }
+      if (!coverOk) throw new Error('cover freeze never fired in 3 attempts');
       await page.waitForTimeout(400);
       await page.screenshot({ path: join(SHOTS, '01-cover.jpg'), type: 'jpeg', quality: 82 });
       console.log('01-cover.jpg', (await stat(join(SHOTS, '01-cover.jpg'))).size, 'bytes');
+      if (coverOnly) {
+        // probe mode: cover shot only — no resume, no record, no other shots.
+        const st = await stat(join(SHOTS, '01-cover.jpg'));
+        const coverChecks = [
+          { name: 'no page errors', ok: errors.length === 0, detail: errors.slice(0, 3).join(' | ') },
+          { name: 'screenshot 01-cover.jpg exists + <=256KiB', ok: st.size > 10000 && st.size <= 262144, detail: st.size + ' B' },
+        ];
+        await writeFile(join(ROOT, 'checks.json'), JSON.stringify({ checks: coverChecks, errors, at: new Date().toISOString() }, null, 2) + '\n');
+        console.log(coverChecks.every(c => c.ok) ? 'COVER-ONLY 0 failures' : 'COVER-ONLY FAILURES');
+        process.exitCode = coverChecks.every(c => c.ok) ? 0 : 1;
+        return;
+      }
       if (!shotsOnly) {
         await page.evaluate(() => { window.__S.mode = 'run'; });
         await page.waitForFunction('window.__done === true', null, { timeout: 300000 });

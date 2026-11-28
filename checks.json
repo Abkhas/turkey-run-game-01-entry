@@ -8,12 +8,12 @@
     {
       "name": "screenshot 01-cover.jpg exists + <=256KiB",
       "ok": true,
-      "detail": "154708 B"
+      "detail": "163702 B"
     },
     {
       "name": "screenshot 02-run.jpg exists + <=256KiB",
       "ok": true,
-      "detail": "123120 B"
+      "detail": "123160 B"
     },
     {
       "name": "screenshot 03-board.jpg exists + <=256KiB",
@@ -28,7 +28,7 @@
     {
       "name": "record has score>0",
       "ok": true,
-      "detail": "score 15470.212500002428"
+      "detail": "score 16445.212500002428"
     },
     {
       "name": "record has distance>0",
@@ -38,9 +38,9 @@
     {
       "name": "record cover matches",
       "ok": true,
-      "detail": "{\"t\":118.8,\"score\":9878.56250000092,\"distance\":1353,\"corn\":35,\"streak\":2,\"clockLeft\":61.2,\"clockText\":\"01:02\",\"farmerDist\":9.9,\"farmerState\":\"CHASING\",\"zone\":\"KITCHEN\",\"preheat\":450,\"feathers\":1}"
+      "detail": "{\"t\":118.7,\"score\":10601.987500000918,\"distance\":1351,\"corn\":34,\"streak\":3,\"clockLeft\":61.3,\"clockText\":\"01:02\",\"farmerDist\":9.9,\"farmerState\":\"CHASING\",\"zone\":\"KITCHEN\",\"preheat\":450,\"feathers\":1}"
     }
   ],
   "errors": [],
-  "at": "2026-11-28T15:43:49.081Z"
+  "at": "2026-11-28T16:51:33.994Z"
 }

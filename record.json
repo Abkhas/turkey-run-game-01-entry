@@ -1,8 +1,8 @@
 {
   "title": "DINNER AT FOUR",
-  "score": 15470.212500002428,
+  "score": 16445.212500002428,
   "distance": 2000,
-  "corn": 44,
+  "corn": 41,
   "feathers": 1,
   "stamina": 100,
   "noise": 8,
@@ -17,13 +17,13 @@
     "KITCHEN",
     "FREEDOM WOODS"
   ],
-  "closeCalls": 14,
-  "closeCallPts": 5850,
+  "closeCalls": 16,
+  "closeCallPts": 6900,
   "streak": 4,
-  "knivesDodged": 14,
+  "knivesDodged": 16,
   "lures": 5,
   "decoys": 5,
-  "farmerDist": 10.8,
+  "farmerDist": 10.7,
   "farmerState": "SUSPICIOUS",
   "dogDist": 18,
   "goals": [
@@ -53,12 +53,12 @@
   "escaped": true,
   "endReason": "ESCAPED — reached Freedom Woods!",
   "cover": {
-    "t": 118.8,
-    "score": 9878.56250000092,
-    "distance": 1353,
-    "corn": 35,
-    "streak": 2,
-    "clockLeft": 61.2,
+    "t": 118.7,
+    "score": 10601.987500000918,
+    "distance": 1351,
+    "corn": 34,
+    "streak": 3,
+    "clockLeft": 61.3,
     "clockText": "01:02",
     "farmerDist": 9.9,
     "farmerState": "CHASING",
@@ -134,8 +134,8 @@
       "text": "Bram throws the carving knife!"
     },
     {
-      "t": 32.92,
-      "dist": 296,
+      "t": 33.08,
+      "dist": 297,
       "kind": "corn",
       "text": "Corn +25 (total 5)"
     },
@@ -176,16 +176,16 @@
       "text": "Reached BARN gate — decision open"
     },
     {
+      "t": 42.33,
+      "dist": 401,
+      "kind": "gate",
+      "text": "Gate 1: OVEN SHORTCUT (+400, oven MAX, knives x2)"
+    },
+    {
       "t": 42.37,
       "dist": 401,
       "kind": "corn",
       "text": "Corn +25 (total 8)"
-    },
-    {
-      "t": 42.45,
-      "dist": 402,
-      "kind": "gate",
-      "text": "Gate 1: OVEN SHORTCUT (+400, oven MAX, knives x2)"
     },
     {
       "t": 44.68,
@@ -260,6 +260,12 @@
       "text": "KNIFE DODGED +600 (streak x4)"
     },
     {
+      "t": 64.52,
+      "dist": 650,
+      "kind": "hit",
+      "text": "Tripped on a fence! — feather lost (2/3)"
+    },
+    {
       "t": 67.93,
       "dist": 689,
       "kind": "corn",
@@ -272,8 +278,8 @@
       "text": "Corn +25 (total 16)"
     },
     {
-      "t": 70.57,
-      "dist": 718,
+      "t": 70.75,
+      "dist": 720,
       "kind": "corn",
       "text": "Corn +25 (total 17)"
     },
@@ -286,8 +292,8 @@
     {
       "t": 73.87,
       "dist": 756,
-      "kind": "hit",
-      "text": "Carving knife! — feather lost (2/3)"
+      "kind": "closecall",
+      "text": "KNIFE DODGED +150 (streak x2)"
     },
     {
       "t": 74.25,
@@ -302,8 +308,8 @@
       "text": "Reached PANTRY gate — decision open"
     },
     {
-      "t": 77.78,
-      "dist": 800,
+      "t": 78,
+      "dist": 802,
       "kind": "gate",
       "text": "Gate 2: OVEN SHORTCUT (+400, oven MAX, knives x2)"
     },
@@ -314,14 +320,14 @@
       "text": "Corn +25 (total 19)"
     },
     {
-      "t": 81.12,
-      "dist": 845,
+      "t": 81,
+      "dist": 843,
       "kind": "decoy",
       "text": "Corn decoy thrown — Bram diverted"
     },
     {
-      "t": 81.13,
-      "dist": 845,
+      "t": 81.02,
+      "dist": 843,
       "kind": "lure",
       "text": "OVEN TRAP! Bram staggered by his own oven +600"
     },
@@ -341,7 +347,7 @@
       "t": 82.6,
       "dist": 865,
       "kind": "closecall",
-      "text": "KNIFE DODGED +150 (streak x2)"
+      "text": "KNIFE DODGED +300 (streak x3)"
     },
     {
       "t": 84.17,
@@ -380,16 +386,16 @@
       "text": "Corn +25 (total 26)"
     },
     {
-      "t": 92.38,
-      "dist": 997,
+      "t": 92.27,
+      "dist": 995,
       "kind": "knife",
       "text": "Bram throws the carving knife!"
     },
     {
-      "t": 93.22,
-      "dist": 1008,
+      "t": 93.1,
+      "dist": 1006,
       "kind": "closecall",
-      "text": "KNIFE DODGED +300 (streak x3)"
+      "text": "KNIFE DODGED +450 (streak x4)"
     },
     {
       "t": 93.37,
@@ -410,50 +416,32 @@
       "text": "Corn +25 (total 28)"
     },
     {
-      "t": 100.65,
-      "dist": 1108,
+      "t": 100.75,
+      "dist": 1110,
       "kind": "corn",
       "text": "Corn +25 (total 29)"
     },
     {
-      "t": 100.98,
-      "dist": 1113,
+      "t": 101.6,
+      "dist": 1121,
       "kind": "knife",
       "text": "Bram throws the carving knife!"
     },
     {
-      "t": 101.82,
-      "dist": 1124,
+      "t": 102.43,
+      "dist": 1132,
       "kind": "closecall",
       "text": "KNIFE DODGED +150 (streak x2)"
     },
     {
-      "t": 105.32,
-      "dist": 1171,
-      "kind": "corn",
-      "text": "Corn +25 (total 30)"
-    },
-    {
-      "t": 105.38,
-      "dist": 1172,
-      "kind": "corn",
-      "text": "Corn +25 (total 31)"
-    },
-    {
-      "t": 105.63,
-      "dist": 1176,
-      "kind": "corn",
-      "text": "Corn +25 (total 32)"
-    },
-    {
-      "t": 107.12,
-      "dist": 1196,
+      "t": 107,
+      "dist": 1194,
       "kind": "decoy",
       "text": "Corn decoy thrown — Bram diverted"
     },
     {
-      "t": 107.13,
-      "dist": 1196,
+      "t": 107.02,
+      "dist": 1194,
       "kind": "lure",
       "text": "OVEN TRAP! Bram staggered by his own oven +600"
     },
@@ -464,50 +452,74 @@
       "text": "Reached KITCHEN gate — decision open"
     },
     {
-      "t": 107.45,
-      "dist": 1200,
+      "t": 107.5,
+      "dist": 1201,
+      "kind": "corn",
+      "text": "Corn +25 (total 30)"
+    },
+    {
+      "t": 107.67,
+      "dist": 1203,
       "kind": "gate",
       "text": "Gate 3: OVEN SHORTCUT (+400, oven MAX, knives x2)"
+    },
+    {
+      "t": 107.78,
+      "dist": 1205,
+      "kind": "corn",
+      "text": "Corn +25 (total 31)"
+    },
+    {
+      "t": 108.72,
+      "dist": 1217,
+      "kind": "knife",
+      "text": "Bram throws the carving knife!"
+    },
+    {
+      "t": 109.55,
+      "dist": 1228,
+      "kind": "closecall",
+      "text": "KNIFE DODGED +300 (streak x3)"
     },
     {
       "t": 113.23,
       "dist": 1278,
       "kind": "corn",
-      "text": "Corn +25 (total 33)"
+      "text": "Corn +25 (total 32)"
     },
     {
       "t": 115.18,
       "dist": 1304,
       "kind": "corn",
-      "text": "Corn +25 (total 34)"
+      "text": "Corn +25 (total 33)"
     },
     {
       "t": 117.47,
       "dist": 1335,
       "kind": "corn",
-      "text": "Corn +25 (total 35)"
+      "text": "Corn +25 (total 34)"
     },
     {
-      "t": 118.38,
-      "dist": 1348,
+      "t": 118.57,
+      "dist": 1350,
       "kind": "knife",
       "text": "Bram throws the carving knife!"
     },
     {
-      "t": 119.22,
-      "dist": 1359,
+      "t": 119.4,
+      "dist": 1361,
       "kind": "closecall",
-      "text": "KNIFE DODGED +300 (streak x3)"
+      "text": "KNIFE DODGED +450 (streak x4)"
     },
     {
-      "t": 119.78,
-      "dist": 1367,
+      "t": 119.67,
+      "dist": 1365,
       "kind": "decoy",
       "text": "Corn decoy thrown — Bram diverted"
     },
     {
-      "t": 119.8,
-      "dist": 1367,
+      "t": 119.68,
+      "dist": 1365,
       "kind": "lure",
       "text": "OVEN TRAP! Bram staggered by his own oven +600"
     },
@@ -515,43 +527,55 @@
       "t": 120.65,
       "dist": 1378,
       "kind": "corn",
-      "text": "Corn +25 (total 36)"
+      "text": "Corn +25 (total 35)"
     },
     {
       "t": 122.95,
       "dist": 1409,
       "kind": "corn",
-      "text": "Corn +25 (total 37)"
+      "text": "Corn +25 (total 36)"
     },
     {
       "t": 125.53,
       "dist": 1444,
       "kind": "corn",
-      "text": "Corn +25 (total 38)"
+      "text": "Corn +25 (total 37)"
     },
     {
       "t": 127.72,
       "dist": 1474,
       "kind": "corn",
-      "text": "Corn +25 (total 39)"
+      "text": "Corn +25 (total 38)"
     },
     {
       "t": 130.1,
       "dist": 1506,
       "kind": "corn",
-      "text": "Corn +25 (total 40)"
+      "text": "Corn +25 (total 39)"
     },
     {
-      "t": 131.05,
-      "dist": 1519,
+      "t": 130.93,
+      "dist": 1517,
       "kind": "knife",
       "text": "Bram throws the carving knife!"
     },
     {
-      "t": 131.88,
-      "dist": 1530,
+      "t": 131.77,
+      "dist": 1528,
       "kind": "closecall",
-      "text": "KNIFE DODGED +450 (streak x4)"
+      "text": "KNIFE DODGED +600 (streak x4)"
+    },
+    {
+      "t": 137,
+      "dist": 1599,
+      "kind": "decoy",
+      "text": "Corn decoy thrown — Bram diverted"
+    },
+    {
+      "t": 137.02,
+      "dist": 1599,
+      "kind": "lure",
+      "text": "OVEN TRAP! Bram staggered by his own oven +600"
     },
     {
       "t": 137.05,
@@ -560,56 +584,38 @@
       "text": "Reached FREEDOM WOODS gate — decision open"
     },
     {
-      "t": 137.12,
-      "dist": 1601,
-      "kind": "decoy",
-      "text": "Corn decoy thrown — Bram diverted"
-    },
-    {
-      "t": 137.12,
-      "dist": 1601,
+      "t": 137.33,
+      "dist": 1604,
       "kind": "gate",
       "text": "Gate 4: OVEN SHORTCUT (+400, oven MAX, knives x2)"
-    },
-    {
-      "t": 137.13,
-      "dist": 1601,
-      "kind": "lure",
-      "text": "OVEN TRAP! Bram staggered by his own oven +600"
     },
     {
       "t": 143.67,
       "dist": 1704,
       "kind": "corn",
-      "text": "Corn +25 (total 41)"
+      "text": "Corn +25 (total 40)"
     },
     {
-      "t": 146.12,
-      "dist": 1742,
-      "kind": "corn",
-      "text": "Corn +25 (total 42)"
-    },
-    {
-      "t": 148.38,
-      "dist": 1778,
+      "t": 148.27,
+      "dist": 1776,
       "kind": "knife",
       "text": "Bram throws the carving knife!"
     },
     {
-      "t": 149.17,
-      "dist": 1790,
+      "t": 149.05,
+      "dist": 1789,
       "kind": "closecall",
       "text": "KNIFE DODGED +600 (streak x4)"
     },
     {
-      "t": 153.12,
-      "dist": 1853,
+      "t": 153,
+      "dist": 1851,
       "kind": "decoy",
       "text": "Corn decoy thrown — Bram diverted"
     },
     {
-      "t": 153.13,
-      "dist": 1853,
+      "t": 153.02,
+      "dist": 1851,
       "kind": "lure",
       "text": "OVEN TRAP! Bram staggered by his own oven +600"
     },
@@ -617,19 +623,13 @@
       "t": 155.55,
       "dist": 1891,
       "kind": "corn",
-      "text": "Corn +25 (total 43)"
-    },
-    {
-      "t": 158.2,
-      "dist": 1933,
-      "kind": "corn",
-      "text": "Corn +25 (total 44)"
+      "text": "Corn +25 (total 41)"
     },
     {
       "t": 162.45,
       "dist": 2000,
       "kind": "end",
-      "text": "ESCAPED — reached Freedom Woods! — score 15470.212500002428 (time bonus +170)"
+      "text": "ESCAPED — reached Freedom Woods! — score 16445.212500002428 (time bonus +170)"
     }
   ]
 }
