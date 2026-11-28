@@ -79,7 +79,13 @@ async function main() {
         console.log('record:', JSON.stringify({ score: record.score, distance: record.distance, corn: record.corn, feathers: record.feathers, escaped: record.escaped, clockLeft: record.clockLeft, goalsDone: record.goalsDone }));
       }
       await shot(`/game/index.html?shot=run&autopilot=1&speed=${SPEED}`, '02-run.jpg', 'window.__shotReady === true');
-      await shot(`/game/index.html?shot=board&autopilot=1&speed=${SPEED}`, '03-board.jpg', 'window.__shotReady === true');
+      // Board shot at speed 4 with a 400 s timeout (not SPEED/180 s):
+      // under VM load the game advances at most ~0.83x real time (the
+      // 20-update cap binds), so 1990 m needs ~265 s — 180 s times out.
+      // Speed 1 is worse: the 0.1 s elapsed clamp caps it at 0.25x, so
+      // 1990 m would need ~880 s. Survival at speed 4 is probabilistic
+      // under load (probe: caught at 1010 m once); retry if it fails.
+      await shot(`/game/index.html?shot=board&autopilot=1&speed=4`, '03-board.jpg', 'window.__shotReady === true', 400000);
       await page.goto(base + '/game/index.html?shot=title', { waitUntil: 'domcontentloaded' });
       await page.waitForTimeout(2500);
       await page.screenshot({ path: join(SHOTS, '04-title.jpg'), type: 'jpeg', quality: 82 });

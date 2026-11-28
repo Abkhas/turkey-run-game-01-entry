@@ -442,21 +442,29 @@ function updateActors(dt) {
   // CHASE (run/board shots): close + low + narrow (graphics research §f #1):
   // 5.5 m behind (was 9.2), FOV 48 (was 60). With the 1.9× turkey the fan
   // spans ~2.9 m of the ~7.8 m visible width ≈ 37% of the frame.
-  // HERO (cover shot only): a chase camera looks along the SAME axis as
-  // the chase, so Farmer Bram — who runs directly behind the turkey — is
-  // either behind the camera or hidden by the turkey's own tail fan (the
-  // first attempt proved this: fan 66% wide, farmer invisible). The cover
-  // instead shoots from front-right: the turkey runs rightward, big, facing
-  // the camera (head/beak/fan all read), and Bram is visible behind-left,
-  // smaller, chasing. Same real game state, same HUD/record — only the
-  // camera angle differs. Camera stays left of the right-side props
-  // (x ≤ S.x+3.5 < 6.4) so it never clips one.
+  // HERO (cover shot only): the front-right camera of edit 1 put the
+  // turkey's tail fan across the frame centre and the face at the edge —
+  // the duel gate (22:15 WIB) read it as "tail feathers" + "very close
+  // low-poly camera". Rebuild 2 shoots from the FRONT: the camera sits
+  // ahead on the track looking back, so the turkey runs toward the viewer
+  // (face front and centre) and Bram chases from behind it, large and
+  // close. Same real game state, same HUD/record — only the camera angle
+  // differs. Camera y 3.0 clears every track obstacle (ovens top 2.4 m).
   if (SHOT === 'cover') {
-    const hx = S.x + 3.5, hz = -S.dist - 3.5;
+    // FRONT CHASE (composition rebuild, duel gate fail 22:15 WIB): the
+    // camera sits AHEAD of the turkey on the track, looking BACK at it, so
+    // the turkey runs TOWARD the viewer (face: beak/eyes/wattle front and
+    // centre) and Farmer Bram chases from behind it, large and close.
+    // Slight left offset so Bram (x-2.4, behind) reads left of the turkey
+    // instead of hiding behind it. 7.5 m ahead puts the turkey ~29% of
+    // frame width (face ~13%) — big enough to read, far enough that the
+    // tail fan (behind the body from this angle) cannot dominate. Camera
+    // at y 3.0 clears every track obstacle (ovens top out at 2.4 m).
+    const hx = S.x - 0.6, hz = -S.dist - 7.5;
     camera.position.set(
       lerp(camera.position.x, hx, Math.min(1, dt * 5)),
       3.0 + S.y * 0.1, hz);
-    camera.lookAt(S.x - 1.5, 1.2, -S.dist + 6);
+    camera.lookAt(S.x - 0.8, 1.25, -S.dist + 4);
   } else {
     const camX = lerp(camera.position.x, S.x * 0.55, Math.min(1, dt * 5));
     camera.position.set(camX, 3.0 + S.y * 0.25, -S.dist + 5.5);
@@ -551,18 +559,18 @@ function loop(now) {
   if (SHOT === 'cover' && S._coverAt && S.dist >= S._coverAt && !window.__coverReady) {
     // Freeze the frame at the Kitchen gate with the REAL state (no staged
     // numbers — the HUD must match the record exactly). Decision panel shown.
-    // FARMER-VISIBLE FREEZE (graphics research §f #2): with the hero
-    // camera Bram is always in front of the lens (he runs behind the
-    // turkey, farther from a front-right camera), so the window is wide:
-    // farmerDist 10–16 m puts him 13.5–19.5 m from the camera, ~17–25% of
-    // frame height, left of the turkey, chasing — and NOT in SEARCHING
-    // state (diverted, facing away). Fallbacks keep the capture from
-    // hanging: ≥1350 m take any farmerDist ≥ 9; ≥1500 m freeze whatever
-    // the state (still KITCHEN).
-    const farmerVisible = S.farmerDist >= 10 && S.farmerDist <= 16 && S.farmerState !== 3;
-    const fallback = S.dist >= 1350 && S.farmerDist >= 9;
+    // FRONT-CHASE FREEZE (composition rebuild, duel gate fail 22:15 WIB):
+    // freeze on the close-chase moment — Bram 6–10 m behind, CHASING(2)
+    // or CORNERING(4) (OVENPROOF!'s farmer is 6.1 m, CORNERING). From the
+    // front camera Bram always faces the lens (he runs toward -Z, the
+    // direction of travel), so no state needs excluding. Prefer a glide
+    // (wings spread = mid-flutter, the OVENPROOF! pose): freeze at once
+    // if gliding inside the window, else at 1350 m; hard fallback 1500 m
+    // (still KITCHEN).
+    const chase = (S.farmerState === 2 || S.farmerState === 4) && S.farmerDist >= 6 && S.farmerDist <= 10;
+    const fallback = S.dist >= 1350 && S.farmerDist >= 6 && S.farmerDist <= 12;
     const hardFallback = S.dist >= 1500;
-    if (farmerVisible || fallback || hardFallback) {
+    if ((chase && (S.gliding || S.dist >= 1350)) || fallback || hardFallback) {
       S.cover = {
         t: +S.t.toFixed(1), score: S.score, distance: Math.floor(S.dist),
         corn: S.corn, streak: S.streak, clockLeft: +S.clock.toFixed(1),
@@ -571,6 +579,14 @@ function loop(now) {
         zone: ZONES[S.zone].name, preheat: S.preheat, feathers: S.feathers,
       };
       S.mode = 'pause';
+      // COVER HUD (rebuild 2): from the front camera the centre banner
+      // would cross the turkey's face — move it to the bottom strip.
+      // Hide the smallest debug rows (dog/combo/auto) so the cover HUD
+      // reads as a game HUD, not "raw text rows". Big numbers stay.
+      $('banner').style.top = '620px';
+      $('hudDog').style.display = 'none';
+      $('hudCombo').style.display = 'none';
+      $('decAuto').style.display = 'none';
       $('decision').classList.remove('hidden');
       $('decTitle').textContent = 'GATE 4 · ' + ZONES[S.zone].name + ' — CHOOSE YOUR ESCAPE';
       // re-show the gate banner the autopilot already chose — it expires

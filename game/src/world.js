@@ -10,7 +10,7 @@ export const ZONES = [
   { name: 'FARMYARD',      ground: 'grass',  sky: 0xf7b733, fog: 0xf7c873, side: 'trees' },
   { name: 'BARN',          ground: 'wood',   sky: 0xe8963c, fog: 0xe8a860, side: 'barn' },
   { name: 'PANTRY',        ground: 'wood',   sky: 0xd98a4a, fog: 0xdca06a, side: 'shelf' },
-  { name: 'KITCHEN',       ground: 'check',  sky: 0xf2a541, fog: 0xf0b25e, side: 'oven' },
+  { name: 'KITCHEN',       ground: 'check',  sky: 0xe8892a, fog: 0xdd9440, side: 'oven' },
   { name: 'FREEDOM WOODS', ground: 'grass2', sky: 0x8fd17a, fog: 0xa5d99a, side: 'pines' },
 ];
 export const TOTAL_DIST = ZONE_LEN * ZONES.length; // 2000 m
@@ -76,6 +76,21 @@ function makeTextures() {
       g.fillRect(x * s, y * s, s, s);
     }
   });
+  const feather = canvasTex(256, 256, (g, w, h) => {
+    // scalloped plumage — darker arcs + pale tips over the body brown, so
+    // the turkey reads as feathered, not flat geometry, at 768x480.
+    g.fillStyle = '#b5763a'; g.fillRect(0, 0, w, h);
+    const r = mulberry32(31);
+    for (let y = 0; y < h; y += 22) {
+      for (let x = 0; x < w; x += 18) {
+        const off = ((y / 22) | 0) % 2 === 0 ? 0 : 9;
+        g.fillStyle = r() < 0.5 ? '#8a5a2b' : '#9c6a35';
+        g.beginPath(); g.arc(x + off, y + 11, 9, 0, Math.PI, false); g.fill();
+        g.fillStyle = 'rgba(232,195,154,.45)';
+        g.beginPath(); g.arc(x + off, y + 11, 9, Math.PI * 1.15, Math.PI * 1.85, false); g.fill();
+      }
+    }
+  });
   const plaid = canvasTex(128, 128, (g, w, h) => {
     g.fillStyle = '#b03a2e'; g.fillRect(0, 0, w, h);
     g.fillStyle = 'rgba(40,60,140,.55)';
@@ -83,7 +98,7 @@ function makeTextures() {
     g.fillStyle = 'rgba(255,220,120,.5)';
     for (let i = 16; i < w; i += 32) { g.fillRect(i, 0, 3, h); g.fillRect(0, i, w, 3); }
   });
-  return { grass, grass2, wood, check, checkOrange, plaid };
+  return { grass, grass2, wood, check, checkOrange, plaid, feather };
 }
 
 function lam(color, opts = {}) {
@@ -233,18 +248,25 @@ export function buildWorld(scene) {
     // Brighter body (graphics research §f #1/#9): the old dark brown body
     // read as a silhouette against the floor; a lighter body + dark trim +
     // red/orange accent fan reads as a turkey at 768×480.
-    const brown = lam(0xb5763a), dark = lam(0x8a5a2b), cream = lam(0xe8c39a);
-    const body = new THREE.Mesh(new THREE.SphereGeometry(0.62, 14, 12), brown);
+    const dark = lam(0x8a5a2b), cream = lam(0xe8c39a);
+    // feathered body (rebuild 2): a scalloped canvas texture instead of
+    // flat brown, so the turkey stops reading as "plain geometry".
+    const body = new THREE.Mesh(new THREE.SphereGeometry(0.62, 14, 12),
+      new THREE.MeshLambertMaterial({ map: T.feather }));
     body.scale.set(1, 0.92, 1.25); body.position.y = 0.95; g.add(body);
     const head = new THREE.Mesh(new THREE.SphereGeometry(0.34, 12, 10), cream);
     head.position.set(0, 1.62, -0.62); g.add(head);
     const beak = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.34, 8), lam(0xe67e22));
     beak.rotation.x = -Math.PI / 2; beak.position.set(0, 1.58, -0.98); g.add(beak);
-    const wattle = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 6), lam(0xc0392b));
-    wattle.position.set(0, 1.42, -0.9); g.add(wattle);
-    const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.05, 6, 6), lam(0x111111));
-    eyeL.position.set(-0.14, 1.72, -0.88); g.add(eyeL);
-    const eyeR = eyeL.clone(); eyeR.position.x = 0.14; g.add(eyeR);
+    // bigger face features (rebuild 2): the front camera puts the face
+    // ~7.5 m from the lens — eyes/wattle/snood must read at 768x480.
+    const wattle = new THREE.Mesh(new THREE.SphereGeometry(0.13, 8, 6), lam(0xc0392b));
+    wattle.position.set(0, 1.40, -0.92); g.add(wattle);
+    const snood = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 6), lam(0xc0392b));
+    snood.scale.set(0.6, 1.6, 0.6); snood.position.set(0, 1.52, -0.96); g.add(snood);
+    const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.085, 6, 6), lam(0x111111));
+    eyeL.position.set(-0.15, 1.72, -0.88); g.add(eyeL);
+    const eyeR = eyeL.clone(); eyeR.position.x = 0.15; g.add(eyeR);
     // tail fan
     const tail = new THREE.Group();
     for (let i = -2; i <= 2; i++) {
@@ -278,10 +300,14 @@ export function buildWorld(scene) {
     over.position.y = 0.75; g.add(over);
     const head = new THREE.Mesh(new THREE.SphereGeometry(0.36, 12, 10), lam(0xe8b98a));
     head.position.y = 2.42; g.add(head);
-    const hatTop = new THREE.Mesh(new THREE.ConeGeometry(0.42, 0.42, 10), lam(0xe8c33a));
-    hatTop.position.y = 2.78; g.add(hatTop);
-    const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 0.07, 12), lam(0xd8b32a));
+    // bigger hat + mustache (rebuild 2): the farmer must read as a comic
+    // character at 13–18 m from the front camera, not a plain block.
+    const hatTop = new THREE.Mesh(new THREE.ConeGeometry(0.48, 0.48, 10), lam(0xe8c33a));
+    hatTop.position.y = 2.80; g.add(hatTop);
+    const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.72, 0.07, 12), lam(0xd8b32a));
     brim.position.y = 2.6; g.add(brim);
+    const moustache = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.09, 0.08), lam(0x5d3413));
+    moustache.position.set(0, 2.30, -0.34); g.add(moustache);
     const armL = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.9, 6), lam(0xb03a2e));
     armL.position.set(-0.68, 1.7, -0.15); armL.rotation.z = 0.7; g.add(armL);
     const armR = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.9, 6), lam(0xb03a2e));
