@@ -22,7 +22,7 @@ container.appendChild(renderer.domElement);
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0xf7b733);
 scene.fog = new THREE.Fog(0xf7c873, 30, 95);
-const camera = new THREE.PerspectiveCamera(60, 1280 / 800, 0.1, 220);
+const camera = new THREE.PerspectiveCamera(48, 1280 / 800, 0.1, 220);
 const hemi = new THREE.HemisphereLight(0xfff2cc, 0x8a5a2b, 1.15);
 scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xffdf9e, 1.6);
@@ -438,10 +438,30 @@ function updateActors(dt) {
   }
   // corn spin
   for (const c of world.collectibles) if (!c.userData.taken) c.rotation.y += dt * 2;
-  // camera (chase)
-  const camX = lerp(camera.position.x, S.x * 0.55, Math.min(1, dt * 5));
-  camera.position.set(camX, 4.4 + S.y * 0.25, -S.dist + 9.2);
-  camera.lookAt(S.x * 0.7, 1.3, -S.dist - 13);
+  // camera — two modes.
+  // CHASE (run/board shots): close + low + narrow (graphics research §f #1):
+  // 5.5 m behind (was 9.2), FOV 48 (was 60). With the 1.9× turkey the fan
+  // spans ~2.9 m of the ~7.8 m visible width ≈ 37% of the frame.
+  // HERO (cover shot only): a chase camera looks along the SAME axis as
+  // the chase, so Farmer Bram — who runs directly behind the turkey — is
+  // either behind the camera or hidden by the turkey's own tail fan (the
+  // first attempt proved this: fan 66% wide, farmer invisible). The cover
+  // instead shoots from front-right: the turkey runs rightward, big, facing
+  // the camera (head/beak/fan all read), and Bram is visible behind-left,
+  // smaller, chasing. Same real game state, same HUD/record — only the
+  // camera angle differs. Camera stays left of the right-side props
+  // (x ≤ S.x+3.5 < 6.4) so it never clips one.
+  if (SHOT === 'cover') {
+    const hx = S.x + 3.5, hz = -S.dist - 3.5;
+    camera.position.set(
+      lerp(camera.position.x, hx, Math.min(1, dt * 5)),
+      3.0 + S.y * 0.1, hz);
+    camera.lookAt(S.x - 1.5, 1.2, -S.dist + 6);
+  } else {
+    const camX = lerp(camera.position.x, S.x * 0.55, Math.min(1, dt * 5));
+    camera.position.set(camX, 3.0 + S.y * 0.25, -S.dist + 5.5);
+    camera.lookAt(S.x * 0.7, 0.6, -S.dist - 11);
+  }
   // fog / sky follow the zone
   const zn = ZONES[S.zone];
   scene.fog.color.setHex(zn.fog);
@@ -515,9 +535,10 @@ function loop(now) {
     let n = 0;
     while (acc >= FIXED && n < 20) { update(FIXED); acc -= FIXED; n++; }
   }
-  // cover state (Kitchen gate, 1200 m) — recorded in EVERY run so the
-  // record carries the cover numbers; the cover shot additionally freezes.
-  if (!S.cover && S.dist >= 1200) {
+  // cover state — for the COVER shot this is recorded at the FREEZE moment
+  // (below), not at 1200 m, so the HUD in the cover shot matches the record
+  // exactly. Plain/record-only runs record it at 1200 m as before.
+  if (!S.cover && S.dist >= 1200 && SHOT !== 'cover') {
     S.cover = {
       t: +S.t.toFixed(1), score: S.score, distance: Math.floor(S.dist),
       corn: S.corn, streak: S.streak, clockLeft: +S.clock.toFixed(1),
@@ -528,13 +549,38 @@ function loop(now) {
   }
   // shot freeze points
   if (SHOT === 'cover' && S._coverAt && S.dist >= S._coverAt && !window.__coverReady) {
-    // freeze the frame at the Kitchen gate with the REAL state (no staged
+    // Freeze the frame at the Kitchen gate with the REAL state (no staged
     // numbers — the HUD must match the record exactly). Decision panel shown.
-    S.mode = 'pause';
-    $('decision').classList.remove('hidden');
-    $('decTitle').textContent = 'GATE 4 · KITCHEN — CHOOSE YOUR ESCAPE';
-    exposeRecord();
-    window.__coverReady = true;
+    // FARMER-VISIBLE FREEZE (graphics research §f #2): with the hero
+    // camera Bram is always in front of the lens (he runs behind the
+    // turkey, farther from a front-right camera), so the window is wide:
+    // farmerDist 10–16 m puts him 13.5–19.5 m from the camera, ~17–25% of
+    // frame height, left of the turkey, chasing — and NOT in SEARCHING
+    // state (diverted, facing away). Fallbacks keep the capture from
+    // hanging: ≥1350 m take any farmerDist ≥ 9; ≥1500 m freeze whatever
+    // the state (still KITCHEN).
+    const farmerVisible = S.farmerDist >= 10 && S.farmerDist <= 16 && S.farmerState !== 3;
+    const fallback = S.dist >= 1350 && S.farmerDist >= 9;
+    const hardFallback = S.dist >= 1500;
+    if (farmerVisible || fallback || hardFallback) {
+      S.cover = {
+        t: +S.t.toFixed(1), score: S.score, distance: Math.floor(S.dist),
+        corn: S.corn, streak: S.streak, clockLeft: +S.clock.toFixed(1),
+        clockText: fmtClock(S.clock), farmerDist: +S.farmerDist.toFixed(1),
+        farmerState: ['PATROL', 'SUSPICIOUS', 'CHASING', 'SEARCHING', 'CORNERING'][S.farmerState],
+        zone: ZONES[S.zone].name, preheat: S.preheat, feathers: S.feathers,
+      };
+      S.mode = 'pause';
+      $('decision').classList.remove('hidden');
+      $('decTitle').textContent = 'GATE 4 · ' + ZONES[S.zone].name + ' — CHOOSE YOUR ESCAPE';
+      // re-show the gate banner the autopilot already chose — it expires
+      // ~1.2 s after the choice, and the freeze lands ~2–3 s after the gate
+      // opens, so without this the cover loses its big decision banner.
+      if (S.gateChoice === 1) showBanner('OVEN SHORTCUT!', '+400 · oven blasting · knives ×2', 1200);
+      else if (S.gateChoice === 2) showBanner('WOODS DETOUR', '+150 · Biscuit faster here', 1200);
+      exposeRecord();
+      window.__coverReady = true;
+    }
   }
   if ((SHOT === 'run' || SHOT === 'board') && S._shotAt && S.dist >= S._shotAt && !window.__shotReady) {
     if (SHOT === 'board') { exposeRecord(); }

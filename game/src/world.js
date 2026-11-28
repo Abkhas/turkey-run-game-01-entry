@@ -230,7 +230,10 @@ export function buildWorld(scene) {
   // ---- actors ----
   function makeTurkey() {
     const g = new THREE.Group();
-    const brown = lam(0x8b5a2b), dark = lam(0x6e4423), cream = lam(0xe8c39a);
+    // Brighter body (graphics research §f #1/#9): the old dark brown body
+    // read as a silhouette against the floor; a lighter body + dark trim +
+    // red/orange accent fan reads as a turkey at 768×480.
+    const brown = lam(0xb5763a), dark = lam(0x8a5a2b), cream = lam(0xe8c39a);
     const body = new THREE.Mesh(new THREE.SphereGeometry(0.62, 14, 12), brown);
     body.scale.set(1, 0.92, 1.25); body.position.y = 0.95; g.add(body);
     const head = new THREE.Mesh(new THREE.SphereGeometry(0.34, 12, 10), cream);
@@ -259,6 +262,11 @@ export function buildWorld(scene) {
     const legL = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.5, 6), lam(0xe67e22));
     legL.position.set(-0.2, 0.25, 0); g.add(legL);
     const legR = legL.clone(); legR.position.x = 0.2; g.add(legR);
+    // BIG turkey (graphics research §f #1): the cover subject must span
+    // ≥1/3 of the frame width. Non-uniform scale — wide, not too tall —
+    // so it reads as a turkey at 768×480 without crowding out the world
+    // ahead (fan span ~2.9 m, height ~2.8 m).
+    g.scale.set(1.9, 1.3, 1.6);
     g.userData = { wingL, wingR, legL, legR, tail };
     return g;
   }
